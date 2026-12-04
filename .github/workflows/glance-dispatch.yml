@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       issues: write
-      pull-requests: read
+      pull-requests: write
     steps:
       - id: glance
         uses: kenchan/glance-labeler@fd648159235892192aa45a8f198b3a3167adb528 # main
