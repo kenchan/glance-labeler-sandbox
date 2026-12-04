@@ -1,0 +1,32 @@
+name: glance-pr
+
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] checks out nothing and runs no pull request code
+    types: [opened, reopened]
+  pull_request:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: read
+    steps:
+      - id: glance
+        uses: kenchan/glance-labeler@e2397baac31cefeae8597bbb71b5f674570ec57a # main
+        with:
+          api-key: ${{ secrets.GLANCE_API_KEY }}
+          endpoint: ${{ vars.GLANCE_ENDPOINT }}
+          model: ${{ vars.GLANCE_MODEL }}
+          exclude-labels: triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions
+          dry-run: true
+      - name: Record outputs
+        if: always()
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ steps.glance.outputs.labels }}
+          PROBABILITIES: ${{ steps.glance.outputs.probabilities }}
+        run: printf 'event=%s\nlabels=%s\nprobabilities=%s\n' "$EVENT" "$LABELS" "$PROBABILITIES"

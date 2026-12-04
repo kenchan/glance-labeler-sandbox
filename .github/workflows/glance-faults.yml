@@ -1,0 +1,61 @@
+name: glance-faults
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue: { description: Issue or pull request number, required: true, type: number }
+      scenario: { description: 'One scenario, or all', type: choice, options: [all, retry-429, always-429, retry-503, hang, redirect, bad-shape, all-refused, out-of-range, capture, jev-capture], default: all }
+
+permissions: {}
+
+jobs:
+  fault:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [retry-429, always-429, retry-503, hang, redirect, bad-shape, all-refused, out-of-range, capture, jev-capture]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Skip other scenarios
+        id: pick
+        env:
+          WANTED: ${{ inputs.scenario }}
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          if [ "$WANTED" = all ] || [ "$WANTED" = "$SCENARIO" ]; then echo run=true >> "$GITHUB_OUTPUT"; fi
+      - if: steps.pick.outputs.run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/mock
+      - name: Start the mock decision API
+        if: steps.pick.outputs.run
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          node .github/mock/decisions.mjs > mock.log 2>&1 &
+          for _ in $(seq 50); do curl -fs http://127.0.0.1:8787/health && break; sleep 0.2; done
+      - id: glance
+        if: steps.pick.outputs.run
+        continue-on-error: true
+        uses: kenchan/glance-labeler@e2397baac31cefeae8597bbb71b5f674570ec57a # main
+        with:
+          issue-number: ${{ inputs.issue }}
+          api-key: mock-key
+          endpoint: ${{ matrix.scenario == 'jev-capture' && 'http://127.0.0.1:8787/v1/systemone' || 'http://127.0.0.1:8787/v1/decisions' }}
+          dry-run: 'true'
+      - name: Report
+        if: always() && steps.pick.outputs.run
+        env:
+          OUTCOME: ${{ steps.glance.outcome }}
+          LABELS: ${{ steps.glance.outputs.labels }}
+          PROBABILITIES: ${{ steps.glance.outputs.probabilities }}
+          MODEL: ${{ steps.glance.outputs.model }}
+        run: |
+          printf 'outcome=%s\nlabels=%s\nprobabilities=%s\nmodel=%s\n' "$OUTCOME" "$LABELS" "$PROBABILITIES" "$MODEL"
+          echo '--- mock.log'
+          cat mock.log

@@ -10,18 +10,46 @@ on:
       exclude: { description: exclude-labels, type: string, default: 'triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions' }
       endpoint: { description: Override GLANCE_ENDPOINT, type: string, default: '' }
       model: { description: Override GLANCE_MODEL, type: string, default: '' }
+      bad-key: { description: Send a wrong API key, type: boolean, default: false }
+      issues-permission: { description: Run with issues read only, type: boolean, default: false }
 
 permissions: {}
 
 jobs:
   label:
+    if: ${{ !inputs.issues-permission }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
       pull-requests: read
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@11f41f3e1a72c3b0cc91024a730edb3c1cec21d1 # main
+        uses: kenchan/glance-labeler@e2397baac31cefeae8597bbb71b5f674570ec57a # main
+        with:
+          issue-number: ${{ inputs.issue }}
+          api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || secrets.GLANCE_API_KEY }}
+          endpoint: ${{ inputs.endpoint || vars.GLANCE_ENDPOINT }}
+          model: ${{ inputs.model || vars.GLANCE_MODEL }}
+          threshold: ${{ inputs.threshold }}
+          only-labels: ${{ inputs.only }}
+          exclude-labels: ${{ inputs.exclude }}
+          dry-run: ${{ inputs.dry-run }}
+      - name: Record outputs
+        if: always()
+        env:
+          LABELS: ${{ steps.glance.outputs.labels }}
+          PROBABILITIES: ${{ steps.glance.outputs.probabilities }}
+          MODEL: ${{ steps.glance.outputs.model }}
+        run: printf 'labels=%s\nprobabilities=%s\nmodel=%s\n' "$LABELS" "$PROBABILITIES" "$MODEL"
+
+  read-only:
+    if: ${{ inputs.issues-permission }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: read
+    steps:
+      - id: glance
+        uses: kenchan/glance-labeler@e2397baac31cefeae8597bbb71b5f674570ec57a # main
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ secrets.GLANCE_API_KEY }}
@@ -36,5 +64,4 @@ jobs:
         env:
           LABELS: ${{ steps.glance.outputs.labels }}
           PROBABILITIES: ${{ steps.glance.outputs.probabilities }}
-          MODEL: ${{ steps.glance.outputs.model }}
-        run: printf 'labels=%s\nprobabilities=%s\nmodel=%s\n' "$LABELS" "$PROBABILITIES" "$MODEL"
+        run: printf 'labels=%s\nprobabilities=%s\n' "$LABELS" "$PROBABILITIES"
