@@ -24,7 +24,7 @@ jobs:
       pull-requests: write
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@fd648159235892192aa45a8f198b3a3167adb528 # main
+        uses: kenchan/glance-labeler@6364ac341ab4613840495cf94cb14cc18c74d214 # main
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || secrets.GLANCE_API_KEY }}
@@ -49,7 +49,7 @@ jobs:
       issues: read
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@fd648159235892192aa45a8f198b3a3167adb528 # main
+        uses: kenchan/glance-labeler@6364ac341ab4613840495cf94cb14cc18c74d214 # main
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ secrets.GLANCE_API_KEY }}
