@@ -13,12 +13,12 @@ concurrency:
 jobs:
   label:
     if: github.event.action == 'opened' || github.event.label.name == 'needs-triage'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       issues: write
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@925b7739411568f1febb2bc6ed881836d27617a4 # main
+        uses: kenchan/glance-labeler@main
         with:
           api-key: ${{ secrets.GLANCE_API_KEY }}
           endpoint: ${{ vars.GLANCE_ENDPOINT }}

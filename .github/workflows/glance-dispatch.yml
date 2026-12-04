@@ -18,13 +18,13 @@ permissions: {}
 jobs:
   label:
     if: ${{ !inputs.issues-permission }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       issues: write
       pull-requests: write
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@925b7739411568f1febb2bc6ed881836d27617a4 # main
+        uses: kenchan/glance-labeler@main
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || secrets.GLANCE_API_KEY }}
@@ -44,12 +44,12 @@ jobs:
 
   read-only:
     if: ${{ inputs.issues-permission }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       issues: read
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@925b7739411568f1febb2bc6ed881836d27617a4 # main
+        uses: kenchan/glance-labeler@main
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ secrets.GLANCE_API_KEY }}
