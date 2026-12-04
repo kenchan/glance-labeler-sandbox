@@ -24,7 +24,7 @@ jobs:
       pull-requests: write
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@main
+        uses: kenchan/glance-labeler@v0.1.0
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || secrets.GLANCE_API_KEY }}
@@ -49,7 +49,7 @@ jobs:
       issues: read
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@main
+        uses: kenchan/glance-labeler@v0.1.0
         with:
           issue-number: ${{ inputs.issue }}
           api-key: ${{ secrets.GLANCE_API_KEY }}

@@ -42,7 +42,7 @@ jobs:
       - id: glance
         if: steps.pick.outputs.run
         continue-on-error: true
-        uses: kenchan/glance-labeler@main
+        uses: kenchan/glance-labeler@v0.1.0
         with:
           issue-number: ${{ inputs.issue }}
           api-key: mock-key
