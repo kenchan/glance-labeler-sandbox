@@ -16,7 +16,7 @@ jobs:
       pull-requests: read
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@e2397baac31cefeae8597bbb71b5f674570ec57a # main
+        uses: kenchan/glance-labeler@c08b7e4cac30ded49799d6c927e5ae94c9cd6457 # main
         with:
           api-key: ${{ secrets.GLANCE_API_KEY }}
           endpoint: ${{ vars.GLANCE_ENDPOINT }}
