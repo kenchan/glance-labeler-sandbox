@@ -22,7 +22,7 @@ jobs:
           endpoint: ${{ vars.GLANCE_ENDPOINT }}
           model: ${{ vars.GLANCE_MODEL }}
           exclude-labels: triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions
-          dry-run: true
+          dry-run: ${{ github.event_name == 'pull_request' }}
       - name: Record outputs
         if: always()
         env:
