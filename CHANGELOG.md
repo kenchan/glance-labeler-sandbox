@@ -1,0 +1,1 @@
+- `--output json` prints `[]` for an empty list.
