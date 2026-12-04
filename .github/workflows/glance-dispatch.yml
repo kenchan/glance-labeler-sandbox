@@ -1,0 +1,40 @@
+name: glance-dispatch
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue: { description: Issue or pull request number, required: true, type: number }
+      dry-run: { type: boolean, default: true }
+      threshold: { type: string, default: '0.8' }
+      only: { description: only-labels (clear exclude when using it), type: string, default: '' }
+      exclude: { description: exclude-labels, type: string, default: 'triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions' }
+      endpoint: { description: Override GLANCE_ENDPOINT, type: string, default: '' }
+      model: { description: Override GLANCE_MODEL, type: string, default: '' }
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: read
+    steps:
+      - id: glance
+        uses: kenchan/glance-labeler@427733c9824e1dedafddc89757fb9b8c1d1abac4 # main
+        with:
+          issue-number: ${{ inputs.issue }}
+          api-key: ${{ secrets.GLANCE_API_KEY }}
+          endpoint: ${{ inputs.endpoint || vars.GLANCE_ENDPOINT }}
+          model: ${{ inputs.model || vars.GLANCE_MODEL }}
+          threshold: ${{ inputs.threshold }}
+          only-labels: ${{ inputs.only }}
+          exclude-labels: ${{ inputs.exclude }}
+          dry-run: ${{ inputs.dry-run }}
+      - name: Record outputs
+        if: always()
+        env:
+          LABELS: ${{ steps.glance.outputs.labels }}
+          PROBABILITIES: ${{ steps.glance.outputs.probabilities }}
+          MODEL: ${{ steps.glance.outputs.model }}
+        run: printf 'labels=%s\nprobabilities=%s\nmodel=%s\n' "$LABELS" "$PROBABILITIES" "$MODEL"

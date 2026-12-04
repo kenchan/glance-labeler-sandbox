@@ -1,0 +1,4 @@
+# glance-labeler-sandbox
+
+Test bed for [kenchan/glance-labeler](https://github.com/kenchan/glance-labeler). Issues and pull requests here are
+written for testing only.

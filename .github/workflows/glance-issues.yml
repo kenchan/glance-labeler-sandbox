@@ -1,0 +1,34 @@
+name: glance-issues
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions: {}
+
+concurrency:
+  group: glance-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    if: github.event.action == 'opened' || github.event.label.name == 'needs-triage'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - id: glance
+        uses: kenchan/glance-labeler@427733c9824e1dedafddc89757fb9b8c1d1abac4 # main
+        with:
+          api-key: ${{ secrets.GLANCE_API_KEY }}
+          endpoint: ${{ vars.GLANCE_ENDPOINT }}
+          model: ${{ vars.GLANCE_MODEL }}
+          exclude-labels: triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions
+          dry-run: true
+      - name: Record outputs
+        if: always()
+        env:
+          LABELS: ${{ steps.glance.outputs.labels }}
+          PROBABILITIES: ${{ steps.glance.outputs.probabilities }}
+          MODEL: ${{ steps.glance.outputs.model }}
+        run: printf 'labels=%s\nprobabilities=%s\nmodel=%s\n' "$LABELS" "$PROBABILITIES" "$MODEL"
