@@ -20,6 +20,7 @@ jobs:
     if: ${{ !inputs.issues-permission }}
     runs-on: ubuntu-latest
     permissions:
+      issues: write
       pull-requests: write
     steps:
       - id: glance
