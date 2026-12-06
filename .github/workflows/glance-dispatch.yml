@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       issue: { description: Issue or pull request number, required: true, type: number }
+      api: { description: 'jev: Lolipop! AI Gateway (GLANCE_API_KEY, GLANCE_ENDPOINT, GLANCE_MODEL); openai: OpenAI Decisions direct (OPENAI_API_KEY)', type: choice, options: [jev, openai], default: jev }
       dry-run: { type: boolean, default: true }
       threshold: { type: string, default: '0.8' }
       only: { description: only-labels (clear exclude when using it), type: string, default: '' }
@@ -24,12 +25,12 @@ jobs:
       pull-requests: write
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@v0.1.0
+        uses: kenchan/glance-labeler@main
         with:
           issue-number: ${{ inputs.issue }}
-          api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || secrets.GLANCE_API_KEY }}
-          endpoint: ${{ inputs.endpoint || vars.GLANCE_ENDPOINT }}
-          model: ${{ inputs.model || vars.GLANCE_MODEL }}
+          api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || (inputs.api == 'openai' && secrets.OPENAI_API_KEY) || secrets.GLANCE_API_KEY }}
+          endpoint: ${{ inputs.endpoint || (inputs.api == 'openai' && 'https://api.openai.com/v1/decisions') || vars.GLANCE_ENDPOINT }}
+          model: ${{ inputs.model || (inputs.api != 'openai' && vars.GLANCE_MODEL) || '' }}
           threshold: ${{ inputs.threshold }}
           only-labels: ${{ inputs.only }}
           exclude-labels: ${{ inputs.exclude }}
@@ -49,12 +50,12 @@ jobs:
       issues: read
     steps:
       - id: glance
-        uses: kenchan/glance-labeler@v0.1.0
+        uses: kenchan/glance-labeler@main
         with:
           issue-number: ${{ inputs.issue }}
-          api-key: ${{ secrets.GLANCE_API_KEY }}
-          endpoint: ${{ inputs.endpoint || vars.GLANCE_ENDPOINT }}
-          model: ${{ inputs.model || vars.GLANCE_MODEL }}
+          api-key: ${{ (inputs.api == 'openai' && secrets.OPENAI_API_KEY) || secrets.GLANCE_API_KEY }}
+          endpoint: ${{ inputs.endpoint || (inputs.api == 'openai' && 'https://api.openai.com/v1/decisions') || vars.GLANCE_ENDPOINT }}
+          model: ${{ inputs.model || (inputs.api != 'openai' && vars.GLANCE_MODEL) || '' }}
           threshold: ${{ inputs.threshold }}
           only-labels: ${{ inputs.only }}
           exclude-labels: ${{ inputs.exclude }}

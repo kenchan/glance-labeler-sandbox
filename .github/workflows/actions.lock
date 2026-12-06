@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/actions-lock.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/glance-dispatch.yml':
-        - 'kenchan/glance-labeler@v0.1.0'
+        - 'kenchan/glance-labeler@main'
     '.github/workflows/glance-faults.yml':
         - 'actions/checkout@v7.0.1'
         - 'kenchan/glance-labeler@v0.1.0'
@@ -20,6 +20,11 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'kenchan/glance-labeler@main':
+        ref: 'main'
+        commit: 'sha1-cec6b5b2b087192eaf1ed5a16c5badd60f38dcff'
+        owner_id: 6875
+        repo_id: 1483281361
     'kenchan/glance-labeler@v0.1.0':
         ref: 'v0.1.0'
         commit: 'sha1-9f29d2e7acb530818f49483d79d0c4fdb9bbb2de'
