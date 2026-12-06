@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       issue: { description: Issue or pull request number, required: true, type: number }
-      api: { description: 'jev: Lolipop! AI Gateway (GLANCE_API_KEY, GLANCE_ENDPOINT, GLANCE_MODEL); openai: OpenAI Decisions direct (OPENAI_API_KEY)', type: choice, options: [jev, openai], default: jev }
+      api: { description: 'jev: Jev through Lolipop! AI Gateway (LOLIPOP_AI_GATEWAY_API_KEY); openai: OpenAI Decisions direct (OPENAI_API_KEY)', type: choice, options: [jev, openai], default: jev }
       dry-run: { type: boolean, default: true }
       threshold: { type: string, default: '0.8' }
       only: { description: only-labels (clear exclude when using it), type: string, default: '' }
       exclude: { description: exclude-labels, type: string, default: 'triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions' }
-      endpoint: { description: Override GLANCE_ENDPOINT, type: string, default: '' }
-      model: { description: Override GLANCE_MODEL, type: string, default: '' }
+      endpoint: { description: Override the endpoint api chose, type: string, default: '' }
+      model: { description: Override the model api chose, type: string, default: '' }
       bad-key: { description: Send a wrong API key, type: boolean, default: false }
       issues-permission: { description: Run with issues read only, type: boolean, default: false }
 
@@ -28,9 +28,9 @@ jobs:
         uses: kenchan/glance-labeler@main
         with:
           issue-number: ${{ inputs.issue }}
-          api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || (inputs.api == 'openai' && secrets.OPENAI_API_KEY) || secrets.GLANCE_API_KEY }}
-          endpoint: ${{ inputs.endpoint || (inputs.api == 'openai' && 'https://api.openai.com/v1/decisions') || vars.GLANCE_ENDPOINT }}
-          model: ${{ inputs.model || (inputs.api != 'openai' && vars.GLANCE_MODEL) || '' }}
+          api-key: ${{ (inputs.bad-key && 'invalid-key-for-test') || (inputs.api == 'openai' && secrets.OPENAI_API_KEY) || secrets.LOLIPOP_AI_GATEWAY_API_KEY }}
+          endpoint: ${{ inputs.endpoint || (inputs.api == 'openai' && 'https://api.openai.com/v1/decisions') || 'https://ai-gateway.lolipop.jp/v1/systemone' }}
+          model: ${{ inputs.model || (inputs.api != 'openai' && 'typesafe/jev-latest') || '' }}
           threshold: ${{ inputs.threshold }}
           only-labels: ${{ inputs.only }}
           exclude-labels: ${{ inputs.exclude }}
@@ -53,9 +53,9 @@ jobs:
         uses: kenchan/glance-labeler@main
         with:
           issue-number: ${{ inputs.issue }}
-          api-key: ${{ (inputs.api == 'openai' && secrets.OPENAI_API_KEY) || secrets.GLANCE_API_KEY }}
-          endpoint: ${{ inputs.endpoint || (inputs.api == 'openai' && 'https://api.openai.com/v1/decisions') || vars.GLANCE_ENDPOINT }}
-          model: ${{ inputs.model || (inputs.api != 'openai' && vars.GLANCE_MODEL) || '' }}
+          api-key: ${{ (inputs.api == 'openai' && secrets.OPENAI_API_KEY) || secrets.LOLIPOP_AI_GATEWAY_API_KEY }}
+          endpoint: ${{ inputs.endpoint || (inputs.api == 'openai' && 'https://api.openai.com/v1/decisions') || 'https://ai-gateway.lolipop.jp/v1/systemone' }}
+          model: ${{ inputs.model || (inputs.api != 'openai' && 'typesafe/jev-latest') || '' }}
           threshold: ${{ inputs.threshold }}
           only-labels: ${{ inputs.only }}
           exclude-labels: ${{ inputs.exclude }}

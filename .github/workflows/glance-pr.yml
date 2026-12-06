@@ -18,9 +18,9 @@ jobs:
       - id: glance
         uses: kenchan/glance-labeler@v0.1.0
         with:
-          api-key: ${{ secrets.GLANCE_API_KEY }}
-          endpoint: ${{ vars.GLANCE_ENDPOINT }}
-          model: ${{ vars.GLANCE_MODEL }}
+          api-key: ${{ secrets.LOLIPOP_AI_GATEWAY_API_KEY }}
+          endpoint: https://ai-gateway.lolipop.jp/v1/systemone
+          model: typesafe/jev-latest
           exclude-labels: triage/accepted, priority/*, duplicate, wontfix, invalid, safe-to-test, automerge, needs-triage, dependencies, github_actions
           dry-run: true
       - name: Record outputs
