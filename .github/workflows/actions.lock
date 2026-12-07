@@ -22,7 +22,7 @@ dependencies:
         repo_id: 197814629
     'kenchan/glance-labeler@main':
         ref: 'main'
-        commit: 'sha1-cec6b5b2b087192eaf1ed5a16c5badd60f38dcff'
+        commit: 'sha1-3adedd0792c7836bd2b4c13643e606b13f944cf8'
         owner_id: 6875
         repo_id: 1483281361
     'kenchan/glance-labeler@v0.1.0':
